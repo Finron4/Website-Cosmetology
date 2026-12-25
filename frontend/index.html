@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ясна: кабинет косметологии</title>
+  <meta name="description" content="Уход за кожей и онлайн-запись к косметологу.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Видна, только когда часть данных пришла не с сервера -->
+  <p id="demo-banner" class="demo-banner" role="status" hidden></p>
+
+  <header class="header">
+    <div class="container header-inner">
+      <a href="#top" class="logo">Ясна</a>
+      <nav class="nav">
+        <a href="#about" class="nav-about">О нас</a>
+        <a href="#services">Услуги</a>
+        <a href="#masters">Мастера</a>
+        <a href="#booking">Запись</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-inner">
+        <div>
+          <h1>Спокойный уход за кожей лица</h1>
+          <p class="lead">Выберите процедуру, мастера и удобное время. Запись занимает пару минут, звонить не нужно.</p>
+          <a href="#booking" class="button">Записаться</a>
+        </div>
+        <img src="images/hero.svg" alt="" width="560" height="440">
+      </div>
+    </section>
+
+    <!-- Текст-заглушка: замени на свой -->
+    <section id="about" class="section container about">
+      <h2>О кабинете</h2>
+      <div lang="la">
+        <p class="lead">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</p>
+        <p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.</p>
+        <p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium.</p>
+      </div>
+    </section>
+
+    <section id="services" class="section container">
+      <h2>Услуги и цены</h2>
+      <ul id="services-list" class="services"></ul>
+    </section>
+
+    <section id="masters" class="section container">
+      <div class="masters-head">
+        <h2>Мастера</h2>
+        <div id="gallery-controls" class="gallery-controls" hidden>
+          <p id="gallery-count" aria-live="polite"></p>
+          <button id="gallery-prev" type="button" class="arrow" aria-label="Предыдущий мастер">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+          </button>
+          <button id="gallery-next" type="button" class="arrow" aria-label="Следующий мастер">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+      <ul id="masters-list" class="gallery"></ul>
+    </section>
+
+    <section id="booking" class="booking">
+      <div class="container booking-inner">
+        <div>
+          <h2>Онлайн-запись</h2>
+          <p class="lead">Выберите услугу, мастера и дату, и мы покажем свободное время.</p>
+        </div>
+
+        <div class="booking-card">
+          <form id="booking-form">
+            <label>Услуга
+              <select id="service" required><option value="">Загружаем…</option></select>
+            </label>
+            <div class="form-row">
+              <label>Мастер
+                <select id="master" required><option value="">Загружаем…</option></select>
+              </label>
+              <label>Дата
+                <input id="date" type="date" required>
+              </label>
+            </div>
+
+            <fieldset>
+              <legend>Время</legend>
+              <div id="slots" class="slots"></div>
+              <p id="slots-message" class="hint" role="status"></p>
+            </fieldset>
+
+            <label>Имя
+              <input id="client-name" type="text" autocomplete="name" required maxlength="100">
+            </label>
+            <label>Телефон
+              <input id="client-phone" type="tel" autocomplete="tel" required maxlength="20" placeholder="+380 50 123 45 67">
+            </label>
+
+            <button id="submit" type="submit" class="button button-wide">Записаться</button>
+            <p id="form-message" class="error" role="alert"></p>
+          </form>
+
+          <div id="success" class="success" tabindex="-1" hidden>
+            <h3 id="success-title"></h3>
+            <p id="success-text"></p>
+            <button id="book-again" type="button" class="button button-light button-wide">Записаться ещё раз</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container footer">Ясна, кабинет косметологии</footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
