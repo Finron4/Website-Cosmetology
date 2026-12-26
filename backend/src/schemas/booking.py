@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 import datetime as dt
-from config import settings
+from src.config import settings
 
 
 class BookingCreate(BaseModel):
