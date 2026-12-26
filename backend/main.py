@@ -23,6 +23,9 @@ async def get_masters():
 
 @app.post("/api/bookings", status_code=201)
 async def create_booking(booking: BookingCreate):
+    if dt.date.today() > booking.date:
+        raise HTTPException(status_code=422, detail="Ошибка: запись в прошлом")
+
     if not any(master["id"] == booking.master_id for master in masters):
         raise HTTPException(status_code=404, detail="Выбран несуществующий мастер")
     service = get_service_or_error(service_id=booking.service_id)

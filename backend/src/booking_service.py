@@ -1,6 +1,7 @@
 import datetime as dt
 from fastapi import HTTPException
-from src.data.data import bookings, services
+from src.data.data import bookings, services, masters
+from typing import Any
 
 
 def is_free(master_id: int, date: dt.date, time: dt.time, duration_minutes: int) -> bool:
@@ -32,8 +33,15 @@ def is_overlap(new_start, new_end, busy_start, busy_end) -> bool:
     return new_start < busy_end and new_end > busy_start
 
 
-def get_service_or_error(service_id: int):
-    service = next(s for s in services if s["id"] == service_id)
-    if not service:
+def get_service_or_error(service_id: int) -> dict[str, Any]:
+    service = next((s for s in services if s["id"] == service_id), None)
+    if service is None:
         raise HTTPException(status_code=404, detail="Выбрана несуществующая услуга")
     return service
+
+
+def get_master_or_error(master_id: int) -> dict[str, Any]:
+    master = next((master for master in masters if master["id"] == master_id), None)
+    if master is None:
+        raise HTTPException(status_code=404, detail="Выбран неизвестный мастер")
+    return master
