@@ -1,10 +1,13 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 import datetime as dt
+from sqlmodel import Session, select
+from src.models.tables import Service, Master
+from src.models.database import get_session
 from src.config import settings
 from src.schemas.booking import BookingCreate
-from src.data.data import bookings, services, masters
-from src.booking_service import is_free, get_day_slots, get_service_or_error
+from src.data.data import bookings
+from src.booking_service import is_free, get_day_slots, get_service_or_error, get_master_or_error
 
 
 app = FastAPI()
@@ -12,13 +15,13 @@ app.add_middleware(CORSMiddleware, allow_origins=[settings.ALLOW_ORIGINS], allow
 
 
 @app.get("/api/services")
-async def get_services():
-    return services
+def get_services(session: Session = Depends(get_session)):
+    return session.exec(select(Service)).all()
 
 
 @app.get("/api/masters")
-async def get_masters():
-    return masters
+def get_masters(session: Session = Depends(get_session)):
+    return session.exec(select(Master)).all()
 
 
 @app.post("/api/bookings", status_code=201)
@@ -26,8 +29,7 @@ async def create_booking(booking: BookingCreate):
     if dt.date.today() > booking.date:
         raise HTTPException(status_code=422, detail="Ошибка: запись в прошлом")
 
-    if not any(master["id"] == booking.master_id for master in masters):
-        raise HTTPException(status_code=404, detail="Выбран несуществующий мастер")
+    get_master_or_error(master_id=booking.master_id)
     service = get_service_or_error(service_id=booking.service_id)
     slots = get_day_slots(booking.date, duration_minutes=service["duration_minutes"])
 
@@ -35,7 +37,6 @@ async def create_booking(booking: BookingCreate):
         raise HTTPException(status_code=422, detail="Выбрано некорректное время")
     if not is_free(booking.master_id, booking.date, booking.time, service["duration_minutes"]):
         raise HTTPException(status_code=409, detail="Это время уже занято, выберите другое")
-
     new_booking = booking.model_dump()
     new_booking["id"] = len(bookings) + 1
     bookings.append(new_booking)
@@ -44,8 +45,7 @@ async def create_booking(booking: BookingCreate):
 
 @app.get("/api/slots")
 async def get_slots(date: dt.date, master_id: int, service_id: int) -> list[dt.time]:
-    if not any(master["id"] == master_id for master in masters):
-        raise HTTPException(status_code=404, detail="Выбран несуществующий мастер")
+    get_master_or_error(master_id=master_id)
     service = get_service_or_error(service_id=service_id)
     duration = service["duration_minutes"]
     slots = get_day_slots(date=date, duration_minutes=duration)
