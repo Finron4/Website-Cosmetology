@@ -3,7 +3,7 @@ import datetime as dt
 
 
 class Service(SQLModel, table=True):
-    id: int|None= Field(default=None, primary_key=True)
+    id: int | None= Field(default=None, primary_key=True)
     name: str
     price: int
     duration_minutes: int
@@ -11,13 +11,13 @@ class Service(SQLModel, table=True):
 
 
 class Master(SQLModel, table=True):
-    id: int = Field(default=None, primary_key=True)
+    id: int | None= Field(default=None, primary_key=True)
     name: str
     specialization: str
 
 
 class Booking(SQLModel, table=True):
-    id: int
+    id: int | None = Field(default=None, primary_key=True)
     client_name: str
     client_phone: str
     service_id: int = Field(foreign_key='service.id')
