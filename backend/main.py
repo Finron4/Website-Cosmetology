@@ -6,7 +6,6 @@ from src.models.tables import Service, Master, Booking
 from src.models.database import get_session
 from src.config import settings
 from src.schemas.booking import BookingCreate
-from src.data.data import bookings
 from src.booking_service import is_free, get_day_slots, get_service_or_error, get_master_or_error
 
 
@@ -43,9 +42,9 @@ def create_booking(booking: BookingCreate, session: Session = Depends(get_sessio
 
 
 @app.get("/api/slots")
-def get_slots(date: dt.date, master_id: int, service_id: int) -> list[dt.time]:
-    get_master_or_error(master_id=master_id)
-    service = get_service_or_error(service_id=service_id)
-    duration = service["duration_minutes"]
+def get_slots(date: dt.date, master_id: int, service_id: int, session: Session = Depends(get_session)) -> list[dt.time]:
+    get_master_or_error(session=session, master_id=master_id)
+    service = get_service_or_error(session=session, service_id=service_id)
+    duration = service.duration_minutes
     slots = get_day_slots(date=date, duration_minutes=duration)
-    return [slot for slot in slots if is_free(master_id, date, slot, duration)]
+    return [slot for slot in slots if is_free(session, master_id, date, slot, duration)]

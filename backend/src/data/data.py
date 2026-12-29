@@ -7,5 +7,3 @@ services = [
 masters = [
     {"id": 1, "name": "Анна", "specialization": "Косметолог"},
     {"id": 2, "name": "Надя", "specialization": "Косметолог"},]
-
-bookings = []

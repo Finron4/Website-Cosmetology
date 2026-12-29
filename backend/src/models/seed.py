@@ -1,5 +1,5 @@
 from sqlmodel import Session, select
-from src.data.data import services, masters, bookings
+from src.data.data import services, masters
 from src.models.database import engine, create_tables
 from src.models.tables import Service, Master, Booking
 
@@ -22,13 +22,13 @@ def add_masters():
         session.commit()
 
 
-def add_bookings():
-    with Session(engine) as session:
-        if session.exec(select(Booking)).first():
-            return
-        for book in bookings:
-            session.add(Booking(**book))
-        session.commit()
+# def add_bookings():
+#     with Session(engine) as session:
+#         if session.exec(select(Booking)).first():
+#             return
+#         for book in bookings:
+#             session.add(Booking(**book))
+#         session.commit()
 
 
 def show_services():
@@ -54,5 +54,5 @@ if __name__ == "__main__":
     create_tables()
     add_services()
     add_masters()
-    add_bookings()
+    # add_bookings()
     show_services()
