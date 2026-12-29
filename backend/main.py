@@ -2,7 +2,7 @@ from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 import datetime as dt
 from sqlmodel import Session, select
-from src.models.tables import Service, Master
+from src.models.tables import Service, Master, Booking
 from src.models.database import get_session
 from src.config import settings
 from src.schemas.booking import BookingCreate
@@ -15,36 +15,35 @@ app.add_middleware(CORSMiddleware, allow_origins=[settings.ALLOW_ORIGINS], allow
 
 
 @app.get("/api/services")
-def get_services(session: Session = Depends(get_session)):
+def get_services(session: Session = Depends(get_session)) -> list[Service]:
     return session.exec(select(Service)).all()
 
 
 @app.get("/api/masters")
-def get_masters(session: Session = Depends(get_session)):
+def get_masters(session: Session = Depends(get_session)) ->list[Master]:
     return session.exec(select(Master)).all()
 
 
 @app.post("/api/bookings", status_code=201)
-async def create_booking(booking: BookingCreate):
+def create_booking(booking: BookingCreate, session: Session = Depends(get_session)) -> Booking:
     if dt.date.today() > booking.date:
         raise HTTPException(status_code=422, detail="Ошибка: запись в прошлом")
-
-    get_master_or_error(master_id=booking.master_id)
-    service = get_service_or_error(service_id=booking.service_id)
-    slots = get_day_slots(booking.date, duration_minutes=service["duration_minutes"])
-
+    get_master_or_error(session=session, master_id=booking.master_id)
+    service = get_service_or_error(session=session, service_id=booking.service_id)
+    slots = get_day_slots(booking.date, duration_minutes=service.duration_minutes)
     if booking.time not in slots:
         raise HTTPException(status_code=422, detail="Выбрано некорректное время")
-    if not is_free(booking.master_id, booking.date, booking.time, service["duration_minutes"]):
+    if not is_free(session, booking.master_id, booking.date, booking.time, service.duration_minutes):
         raise HTTPException(status_code=409, detail="Это время уже занято, выберите другое")
-    new_booking = booking.model_dump()
-    new_booking["id"] = len(bookings) + 1
-    bookings.append(new_booking)
+    new_booking = Booking(**booking.model_dump())
+    session.add(new_booking)
+    session.commit()
+    session.refresh(new_booking)
     return new_booking
 
 
 @app.get("/api/slots")
-async def get_slots(date: dt.date, master_id: int, service_id: int) -> list[dt.time]:
+def get_slots(date: dt.date, master_id: int, service_id: int) -> list[dt.time]:
     get_master_or_error(master_id=master_id)
     service = get_service_or_error(service_id=service_id)
     duration = service["duration_minutes"]
