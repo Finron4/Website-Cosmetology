@@ -1,6 +1,7 @@
 from sqlmodel import SQLModel, create_engine, Session
+from src.config import settings
 
-engine = create_engine("sqlite:///database.db", echo=True)
+engine = create_engine(settings.DATABASE_URL, echo=True)
 
 
 def create_tables() -> None:

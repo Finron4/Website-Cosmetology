@@ -17,6 +17,9 @@ def is_free(session: Session ,master_id: int, date: dt.date, time: dt.time, dura
     return True
 
 
+def get_busy():
+
+
 def get_day_slots(date: dt.date, duration_minutes: int) -> list[dt.time]:
     now = dt.datetime.now()
     start = dt.datetime.combine(date, dt.time(10, 0))
