@@ -1,12 +1,15 @@
-from dataclasses import dataclass
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
-@dataclass(frozen=True)
-class Settings:
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env")
+
+    DATABASE_URL: str
     MIN_LENGTH: int = 1
     MAX_LENGTH: int = 100
     MIN_PHONE_LENGTH: int = 10
     MAX_PHONE_LENGTH: int = 20
-    ALLOW_ORIGINS = "http://localhost:5500"
+    ALLOW_ORIGINS: str = "http://localhost:5500"
 
+# noinspection PyArgumentList
 settings = Settings()
