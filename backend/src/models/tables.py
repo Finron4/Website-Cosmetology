@@ -24,3 +24,10 @@ class Booking(SQLModel, table=True):
     master_id: int = Field(foreign_key='master.id')
     date: dt.date
     time: dt.time
+
+
+class Account(SQLModel, table=True):
+    id: int | None = Field(default=None, primary_key=True)
+    login: str = Field(unique=True)
+    password_hash: str
+    master_id: int = Field(foreign_key='master.id')

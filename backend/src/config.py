@@ -10,6 +10,9 @@ class Settings(BaseSettings):
     MIN_PHONE_LENGTH: int = 10
     MAX_PHONE_LENGTH: int = 20
     ALLOW_ORIGINS: str = "http://localhost:5500"
+    HASH_SEPARATOR: str = ":"
+    HASH_ALGORITHM: str = "sha256"
+    SALT_LENGTH: int = 16
 
 # noinspection PyArgumentList
 settings = Settings()

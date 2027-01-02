@@ -4,20 +4,25 @@ from sqlmodel import Session, select
 from src.models.tables import Service, Master, Booking
 
 
-def is_free(session: Session ,master_id: int, date: dt.date, time: dt.time, duration_minutes: int) -> bool:
+def is_free(busy: list, date: dt.date, time: dt.time, duration_minutes: int) -> bool:
     new_start = dt.datetime.combine(date, time)
     new_end = new_start + dt.timedelta(minutes=duration_minutes)
-    query = select(Booking).where(Booking.master_id == master_id, Booking.date == date)
-    for item in session.exec(query).all():
-        service = get_service_or_error(session, item.service_id)
-        busy_start = dt.datetime.combine(item.date, item.time)
-        busy_end = busy_start + dt.timedelta(minutes=service.duration_minutes)
-        if is_overlap(new_start, new_end, busy_start, busy_end): # Если накладываются => True
+    for busy_start, busy_end in busy:
+        if is_overlap(new_start=new_start, new_end=new_end,
+                      busy_start=busy_start, busy_end=busy_end):
             return False
     return True
 
 
-def get_busy():
+def get_busy(session: Session, master_id: int, date: dt.date) -> list[tuple[dt.datetime, dt.datetime]]:
+    query = select(Booking).where(Booking.master_id == master_id, Booking.date == date)
+    busy = []
+    for item in session.exec(query).all():
+        service = get_service_or_error(session, item.service_id)
+        busy_start = dt.datetime.combine(item.date, item.time)
+        busy_end = busy_start + dt.timedelta(minutes=service.duration_minutes)
+        busy.append((busy_start, busy_end))
+    return busy
 
 
 def get_day_slots(date: dt.date, duration_minutes: int) -> list[dt.time]:
@@ -44,8 +49,8 @@ def get_service_or_error(session: Session, service_id: int) -> Service:
     return service
 
 
-def get_master_or_error(session: Session, master_id: int) -> Master:
-    master = session.get(Master, master_id)
+def get_master_or_error(session: Session, master_id: int, lock: bool = False) -> Master:
+    master = session.get(Master, master_id, with_for_update=lock)
     if master is None:
         raise HTTPException(status_code=404, detail="Выбран неизвестный мастер")
     return master

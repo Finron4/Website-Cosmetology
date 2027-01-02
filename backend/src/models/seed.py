@@ -22,15 +22,6 @@ def add_masters():
         session.commit()
 
 
-# def add_bookings():
-#     with Session(engine) as session:
-#         if session.exec(select(Booking)).first():
-#             return
-#         for book in bookings:
-#             session.add(Booking(**book))
-#         session.commit()
-
-
 def show_services():
     with Session(engine) as session:
         for service in session.exec(select(Service)).all():
@@ -54,5 +45,4 @@ if __name__ == "__main__":
     create_tables()
     add_services()
     add_masters()
-    # add_bookings()
     show_services()
